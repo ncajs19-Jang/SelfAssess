@@ -287,13 +287,14 @@ $('#copy').onclick=async()=>{ensure();try{await navigator.clipboard.writeText($(
 
 let dl=null;
 const fname=ext=>{const d=collect();return `인공지능기초_자기평가_${(d.sid||'학번').replace(/[^\p{L}\p{N} _.-]/gu,'')}_${(d.name||'이름').replace(/[^\p{L}\p{N} _.-]/gu,'')}.${ext}`};
-async function saveFile(name,data,ok){if(!dl)return status('이 화면에서는 파일 저장을 지원하지 않습니다. 컴퓨터의 웹 브라우저에서 열어 주세요.',true);
+function plainSave(name,data,ok){try{const blob=data instanceof Blob?data:new Blob([data],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);status(ok)}catch(e){status('파일을 저장하지 못했습니다. 다른 브라우저(크롬·엣지)로 열어 보세요.',true)}}
+async function saveFile(name,data,ok){if(!dl)return plainSave(name,data,ok);
  try{await dl.save({filename:name,data});status(ok)}catch(e){const c=e&&e.code;status(c==='declined'?'저장을 취소했습니다.':c==='rate_limited'?'잠시 후 다시 눌러 주세요.':c==='host_unavailable'?'이 앱에서는 파일을 저장할 수 없습니다. 웹 브라우저나 컴퓨터에서 열어 주세요.':'파일을 저장하지 못했습니다. 다시 시도해 주세요.',true)}}
 $('#pdf').onclick=async()=>{
  if(typeof html2pdf==='undefined')return status('PDF 도구를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.',true);
  ensure();const b=$('#pdf');b.disabled=true;status('PDF를 만드는 중입니다…');
- try{await document.fonts.ready;const node=document.createElement('div');node.className='paper';node.style.cssText='width:700px;max-width:none;box-shadow:none;padding:0;border-radius:0;min-height:0';node.innerHTML=$('#paper').innerHTML;
-  const blob=await html2pdf().set({margin:[14,12,14,12],image:{type:'jpeg',quality:.96},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','h3','.q b','.sign']}}).from(node).outputPdf('blob');
+ try{await document.fonts.ready;const node=document.createElement('div');node.className='paper';node.style.cssText='width:700px;max-width:none;margin:0;box-shadow:none;padding:0;border-radius:0;min-height:0';node.innerHTML=$('#paper').innerHTML;
+  const blob=await html2pdf().set({margin:[14,12,14,12],image:{type:'jpeg',quality:.96},html2canvas:{scale:2,backgroundColor:'#ffffff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','h3','.q b','.sign']}}).from(node).outputPdf('blob');
   await saveFile(fname('pdf'),blob,'PDF를 저장했습니다. 다운로드 폴더를 확인하세요.')}
  catch(e){status('PDF를 만들지 못했습니다. 다시 시도해 주세요.',true)}finally{b.disabled=false}};
 $('#exp').onclick=()=>saveFile(fname('json'),JSON.stringify(collect(),null,1),'작성 내용을 파일로 저장했습니다. 다른 컴퓨터에서 ‘파일 불러오기’로 이어 쓰세요.');
@@ -310,8 +311,8 @@ $('#mok').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reloa
 const now=new Date();$('#date').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 try{const s=localStorage.getItem(KEY);if(s)apply(JSON.parse(s))}catch(e){}
 refresh();
-const ready=()=>{const b=$('#pdf');if(dl){b.disabled=false;b.textContent='PDF 다운로드'}else{b.textContent='PDF 저장 불가(이 화면)';status('이 화면에서는 파일 저장이 지원되지 않습니다. 컴퓨터의 웹 브라우저에서 열면 PDF로 저장할 수 있어요.',true)}};
-{let tries=0;const hook=()=>{if(window.claude&&claude.use){claude.use('downloads').then(n=>{dl=n;ready()}).catch(()=>ready())}else if(++tries<30)setTimeout(hook,200);else ready()};hook()}
+const ready=()=>{const b=$('#pdf');b.disabled=false;b.textContent='PDF 다운로드'};
+{let tries=0;const hook=()=>{if(window.claude&&claude.use){claude.use('downloads').then(n=>{dl=n;ready()}).catch(()=>ready())}else if(++tries<8)setTimeout(hook,200);else ready()};hook()}
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
