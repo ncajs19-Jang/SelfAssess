@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인공지능 기초 자기평가</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분한 학습 기록장. 학생이 스스로 돌아보는 조용한 톤
+   IDEA: 수행평가 채점기준표를 옆에 두고 쓰는 성찰 노트
+   PICTURE: 머리말의 신경망 노드 그림, 본문은 입력 카드 자체
+   COLOUR and TYPE: 흰 카드 + 연회색 바탕 + 보라 포인트, Noto Sans KR
+   LAYOUT: 한 열 카드, 고정 내비 + 진행률, 마지막에 A4 보고서 미리보기 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5fa,#121320);--card:light-dark(#fff,#1c1d2e);--ink:light-dark(#1a1b2e,#ecebf7);--sub:light-dark(#5d6075,#a6a8c0);--line:light-dark(#e3e4ee,#2e3047);--acc:light-dark(#6a3fd8,#a98bff);--accbg:light-dark(#f0ebff,#2a2347);--field:light-dark(#fbfbfe,#15162a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.25}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(120deg,var(--card) 55%,var(--accbg));border-bottom:1px solid var(--line);padding:clamp(28px,4vw,52px) max(5vw,16px) 26px}
+.hero-in{max-width:1000px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:24px;align-items:center}
+.eyebrow{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:8px}
+.hero h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.hero p{color:var(--sub);margin:12px 0 0;max-width:60ch}
+.net{width:100%;height:auto}
+@media(max-width:640px){.hero-in{grid-template-columns:1fr}.net{max-width:220px}}
+</style>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <div class="eyebrow">인공지능 기초 · 2학년 2학기</div>
+      <h1>한 학기 자기평가 보고서</h1>
+      <p>세 번의 수행평가 과정을 돌아보고, 한 학기 동안의 배움과 성장을 한 편의 보고서로 정리해 PDF로 저장하세요.</p>
+    </div>
+    <svg class="net" viewBox="0 0 230 160" aria-hidden="true">
+      <g stroke="var(--acc)" stroke-opacity=".28" stroke-width="1.4" id="edges"></g>
+      <g id="nodes"></g>
+    </svg>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1000px;margin:auto;padding:8px max(2vw,12px);display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.links{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto}
+.links a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:8px 9px;border-radius:8px}
+.links a:hover{background:var(--accbg);color:var(--acc)}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub);white-space:nowrap}
+.track{width:110px;height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+</style>
+<nav class="bar" aria-label="섹션 이동">
+  <div class="bar-in">
+    <div class="links">
+      <a href="#info">기본 정보</a><a href="#p1">수행평가 1</a><a href="#p2">수행평가 2</a><a href="#p3">수행평가 3</a><a href="#reflect">학기 성찰</a><a href="#report">최종 보고서</a>
+    </div>
+    <div class="prog"><span id="progTxt">작성 0%</span><div class="track"><i id="progBar"></i></div></div>
+  </div>
+</nav>
+
+<style>
+main{max-width:1000px;margin:auto;padding:26px max(3vw,12px) 60px}
+.intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:18px}
+.intro h2{font-size:22px}.intro p{margin:4px 0 0;color:var(--sub);font-size:15px}
+.pill{font-size:13px;font-weight:500;color:var(--acc);background:var(--accbg);padding:6px 12px;border-radius:99px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px);margin-bottom:20px}
+.card>h2{font-size:21px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.desc{color:var(--sub);font-size:14px;margin:6px 0 18px}
+.badge{font-size:12px;font-weight:700;color:var(--acc);background:var(--accbg);padding:3px 10px;border-radius:99px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+label.f{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.f small{font-weight:400;color:var(--sub)}
+input[type=text],input[type=date],textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:16px}
+input:focus,textarea:focus,select:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px var(--accbg)}
+textarea{min-height:130px;resize:vertical;line-height:1.65}
+.cnt{text-align:right;font-size:12px;color:var(--sub);margin-top:4px}
+.cnt.ok{color:var(--acc)}
+.sep{border:0;border-top:1px solid var(--line);margin:20px 0}
+</style>
+<main>
+  <div class="intro">
+    <div><h2>나의 배움 기록하기</h2><p>점수보다 중요한 것은 구체적인 활동과 배움의 근거입니다. 빈칸부터 차근차근 채워 보세요.</p></div>
+    <span class="pill">브라우저에 자동 저장됨</span>
+  </div>
+
+  <section class="card" id="info">
+    <h2>01. 기본 정보</h2>
+    <p class="desc">보고서 머리에 표시될 정보를 입력하세요.</p>
+    <div style="margin-bottom:14px"><label class="f" for="title">보고서 제목</label><input type="text" id="title" data-k="title" value="인공지능 기초 한 학기 자기평가 보고서"></div>
+    <div class="grid2">
+      <div><label class="f" for="name">학생 이름</label><input type="text" id="name" data-k="name" data-req placeholder="이름을 입력하세요"></div>
+      <div><label class="f" for="sid">학번</label><input type="text" id="sid" data-k="sid" data-req placeholder="예) 20230" inputmode="numeric"></div>
+      <div><label class="f" for="date">작성일</label><input type="date" id="date" data-k="date"></div>
+      <div><label class="f" for="subj">과목명</label><input type="text" id="subj" data-k="subj" value="인공지능 기초"></div>
+    </div>
+  </section>
+
+<style>
+details.rub{border:1px solid var(--line);border-radius:12px;margin-bottom:18px;background:var(--field)}
+details.rub summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:14px;color:var(--acc);min-height:44px}
+.rub-in{padding:0 16px 14px;font-size:14px}
+.rub-in h4{margin:12px 0 6px;font-size:14px}
+.rub-in ul{margin:0;padding-left:18px;color:var(--sub)}
+.lv{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 8px;color:var(--sub)}
+.lv b{color:var(--ink)}
+.score{display:grid;gap:10px;margin-bottom:6px}
+.srow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px 14px;align-items:center}
+.srow span{font-weight:700;font-size:14px}.srow span small{color:var(--sub);font-weight:400}
+@media(max-width:600px){.srow{grid-template-columns:1fr}}
+.sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--accbg)}
+.sum strong{font-size:22px;color:var(--acc);white-space:nowrap}
+.levels{display:flex;flex-wrap:wrap;gap:8px}
+.levels label{cursor:pointer}
+.levels input{position:absolute;opacity:0}
+.levels span{display:inline-grid;place-items:center;min-width:44px;height:44px;border:1px solid var(--line);border-radius:10px;font-weight:700;background:var(--card)}
+.levels input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.levels input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.lvtxt{font-size:13px;color:var(--sub);margin-top:8px;min-height:1.4em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.chips button{border:1px dashed var(--line);background:none;border-radius:99px;padding:5px 11px;font-size:13px;color:var(--sub);cursor:pointer;min-height:32px}
+.chips button:hover{border-color:var(--acc);color:var(--acc)}
+.tag{font-size:12px;font-weight:700;color:var(--acc)}
+</style>
+  <div id="tasks"></div>
+
+  <section class="card" id="reflect">
+    <h2>05. 한 학기 종합 성찰 <span class="badge">종합 기록</span></h2>
+    <p class="desc">수행평가를 넘어, 한 학기 동안의 나를 돌아보세요.</p>
+    <div id="refl"></div>
+  </section>
+
+<style>
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px;color:var(--acc);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{color:var(--sub);font-weight:500}
+.status{font-size:13px;color:var(--sub);min-height:1.5em;margin:4px 0 12px}
+.status.err{color:#d23b3b}
+.sheet{background:#e9eaf0;border-radius:14px;padding:clamp(8px,2vw,22px);overflow-x:auto}
+.paper{background:#fff;color:#1b1b1b;max-width:760px;margin:auto;padding:clamp(18px,4vw,44px);border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.12);font-size:14px;line-height:1.7;min-height:300px}
+.paper:focus{outline:2px dashed #6a3fd8;outline-offset:4px}
+.paper .empty{color:#999;text-align:center;padding:90px 0}
+.paper h1{font-size:23px;text-align:center;margin:0 0 4px;color:#111}
+.paper .subt{text-align:center;color:#666;font-size:13px;margin-bottom:18px}
+.paper h3{font-size:16px;margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid #6a3fd8;color:#111}
+.paper table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:13px}
+.paper th,.paper td{border:1px solid #cfd0da;padding:6px 8px;text-align:left;vertical-align:top}
+.paper th{background:#f3f0fc;font-weight:700;white-space:nowrap}
+.paper td.n{text-align:right;white-space:nowrap}
+.paper .q{margin:10px 0 12px}
+.paper .q b{display:block;font-size:13.5px;color:#4b2fa8;margin-bottom:2px}
+.paper .q p{margin:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.paper .sign{margin-top:28px;text-align:right;font-size:14px}
+.paper .foot{margin-top:18px;font-size:11.5px;color:#888;text-align:center}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);align-items:center;font-size:13px;color:var(--sub)}
+.tools .btn{font-size:13px;min-height:38px}
+</style>
+  <section class="card" id="report">
+    <h2>06. 최종 자기평가 보고서</h2>
+    <p class="desc">입력한 내용을 모아 보고서를 만듭니다. 생성 후 미리보기 안에서 문장을 직접 다듬을 수 있어요.</p>
+    <div class="btns">
+      <button class="btn pri" id="gen">보고서 생성 / 다시 생성</button>
+      <button class="btn" id="copy">보고서 복사</button>
+      <button class="btn" id="pdf" disabled>PDF 저장 준비 중…</button>
+    </div>
+    <div class="status" id="status">다시 생성하면 미리보기에서 직접 고친 문장은 입력 내용으로 덮어씁니다.</div>
+    <div class="sheet"><div class="paper" id="paper" contenteditable="true" spellcheck="false"><div class="empty">위 문항을 작성한 뒤 ‘보고서 생성’을 누르세요.</div></div></div>
+    <div class="tools">
+      <span>다른 컴퓨터에서 이어 쓰기:</span>
+      <button class="btn ghost" id="exp">작성 내용 파일로 내려받기</button>
+      <label class="btn ghost" style="display:inline-flex;align-items:center">파일 불러오기<input type="file" id="imp" accept=".json" hidden></label>
+      <button class="btn ghost" id="reset">전체 초기화</button>
+    </div>
+  </section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(10,10,25,.45);display:none;place-items:center;z-index:20;padding:16px}
+.modal.on{display:grid}
+.modal div{background:var(--card);border-radius:16px;padding:24px;max-width:380px}
+.modal p{margin:0 0 16px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtxt"><div><p id="mtxt">작성한 모든 내용을 지울까요? 되돌릴 수 없습니다.</p><div class="btns"><button class="btn pri" id="mok">모두 지우기</button><button class="btn" id="mno">취소</button></div></div></div>
+
+<script>
+{
+const TASKS=[
+ {id:'p1',no:'02',name:'수행평가 1',title:'지속가능발전목표와 진로 연계 논술',pt:'100점 · 반영 20%',w:.2,
+  task:'나의 진로와 연계하여 인공지능의 역할과 다양한 인공지능 기술 활용 방안 논술하기',
+  stds:['[12인기01-01] 인공지능의 지능적 판단에 대한 이해를 바탕으로 실생활 및 다양한 학문 분야의 문제 해결 사례를 비교·분석한다.','[12인기03-01] 인공지능의 발전으로 인한 사회 변화를 살펴보고, 인공지능으로 해결할 수 있는 사회적 문제를 분석한다.','[12인기04-01] 지속가능발전 목표를 해결하기 위해 인공지능을 적용할 수 있는 방안을 탐색하고, 프로젝트 활동에 적합한 주제를 도출한다.'],
+  lv:{A:'사회 변화를 정확하게 설명하고, 인공지능으로 해결할 수 있는 사회적 문제를 다양한 관점에서 분석할 수 있다.',B:'사회 변화를 정확하게 설명하고, 인공지능으로 해결할 수 있는 사회적 문제를 분석할 수 있다.',C:'사회 변화를 설명하고, 인공지능으로 해결할 수 있는 사회적 문제를 분석할 수 있다.',D:'사회 변화를 설명하고, 인공지능으로 해결할 수 있는 사회적 문제를 부분적으로 분석할 수 있다.',E:'사회 변화를 인지하고, 인공지능으로 해결할 수 있는 사회적 문제를 부분적으로 분석할 수 있다.'},
+  items:[{n:'서론(제언)',m:30,o:[[30,'주장과 이유를 타당성 있게 모두 제시'],[20,'주장과 이유를 타당성 있게 일부 제시'],[15,'주장과 이유를 거의 제시하지 못함']]},
+         {n:'본론(근거 자료 제시)',m:50,o:[[50,'출처를 밝힌 적합한 사례 3가지를 구체적·명확하게 모두 제시'],[40,'사례 3가지를 대부분 제시'],[30,'사례 3가지를 일부 제시'],[20,'사례를 일부만 제시하거나 거의 제시하지 못함']]},
+         {n:'결론(요약 및 향후 과제)',m:20,o:[[20,'사회적 영향을 각자의 역할에 맞게 모두 적절하게 제시'],[10,'사회적 영향을 일부 적절하게 제시'],[5,'사회적 영향을 거의 제시하지 못함']]}],
+  qp:['어떤 진로와 어떤 지속가능발전목표(SDGs)를 연결했나요?','주장을 뒷받침한 사례 3가지와 출처는?','인공지능의 역할과 활용 방안을 어떻게 정리했나요?'],
+  qr:['논술을 쓰며 새롭게 알게 된 사회 변화는?','가장 잘 쓴 부분과 아쉬운 부분은?','다시 쓴다면 무엇을 보완할까요?']},
+ {id:'p2',no:'03',name:'수행평가 2',title:'기계학습을 활용한 실생활 문제 해결 프로젝트',pt:'100점 · 반영 30%',w:.3,
+  task:'우리 주변의 다양한 삶의 실제적 문제들을 인공지능 기술(기계학습)을 활용하여 해결하기',
+  stds:['[12인기04-02] 인공지능 문제 해결 과정에 기반하여 프로젝트 수행 계획을 구안한다.','[12인기04-03] 프로젝트를 수행하는 과정에서 협력적인 문제 해결 자세를 바탕으로 인공지능 소프트웨어를 개발한다.','[12인기04-04] 인공지능의 사회적 영향을 고려하여 소프트웨어를 개발하고, 평가 결과를 반영하여 성능을 개선한다.'],
+  lv:{A:'수행 계획에 의거하여 절차적으로 인공지능 소프트웨어를 개발하되, 협력적 문제 해결 자세의 중요성을 내면화할 수 있다.',B:'수행 계획에 의거하여 절차적으로 개발하되, 협력적 문제 해결 자세의 중요성을 인식할 수 있다.',C:'수행 계획 중 일부에 의거하여 개발하되, 협력적 문제 해결 자세의 중요성을 인식할 수 있다.',D:'수행 계획 중 일부에 의거하여 개발하되, 협력적 문제 해결 자세의 중요성을 수용할 수 있다.',E:'인공지능 소프트웨어를 개발하되, 협력적 문제 해결 자세의 중요성을 수용할 수 있다.'},
+  items:[{n:'문제 정의 및 목표 설정',m:20,o:[[20,'문제 정의·실현 가능성이 명확하고 가설·분석 질문을 구체적으로 제시'],[15,'문제 정의·실현 가능성·분석 질문을 적절하게 제시'],[10,'일부만 제시했거나 관련성이 미흡']]},
+         {n:'데이터 수집 및 정제',m:20,o:[[20,'출처 신뢰성·수집 방법·주제 관련성·데이터 양과 전처리를 충분히 포함'],[15,'대체로 포함'],[10,'일부 포함'],[5,'파악하기 어려움']]},
+         {n:'모델 선정 및 학습',m:30,o:[[30,'알고리즘 모델 2개를 비교 분석하고 결과를 모두 적절하게 제시'],[24,'비교 분석 결과를 대부분 적절하게 제시'],[18,'비교 분석 결과를 다소 부족하게 제시'],[12,'비교 분석하지 않았거나 결과를 거의 제시하지 않음']]},
+         {n:'평가 및 모델 개선',m:20,o:[[20,'평가지표로 성능을 평가하고 해석·개선 과정이 명확하고 논리적'],[15,'적절히 평가하고 해석·개선 과정이 대부분 명확'],[10,'부분적으로 평가했거나 해석·개선 과정이 불명확']]},
+         {n:'탐구 결과 공유(개별)',m:10,o:[[10,'요약 발표, 질문과 답변을 충실하게 작성'],[8,'발표했으나 질문과 답변이 일부 미흡'],[5,'발표했으나 질문과 답변이 미흡'],[3,'발표하지 않거나 질의응답에 참여하지 않음']]}],
+  qp:['해결하려 한 실생활 문제와 목표는?','데이터는 어디서 모으고 어떻게 정제했나요?','비교한 모델 2개와 평가지표 결과는?','모둠에서 내가 맡은 역할은?'],
+  qr:['모델 성능을 개선하며 배운 점은?','협업 과정에서 어려웠던 점과 해결 방법은?','인공지능의 사회적 영향을 어떻게 고려했나요?']},
+ {id:'p3',no:'04',name:'수행평가 3',title:'인공지능 프로젝트 발표 및 피드백',pt:'100점 · 반영 10%',w:.1,
+  task:'실생활의 다양한 문제를 인공지능으로 해결한 프로젝트 발표',
+  stds:['[12인04-01] 인공지능이 미래 사회에서 해결하게 될 여러 가지 사회적 문제를 예측하고 인공지능의 역할을 제시한다.','[12인04-02] 축적된 데이터의 질과 양, 인간의 편향적 성향이 인공지능의 수행 결과에 미치는 영향을 탐색하고, 올바른 데이터 활용의 중요성을 인식한다.'],
+  lv:{A:'미래 사회 문제 사례의 사회적 가치·영향력과 인간·인공지능의 역할을 제시하고, 데이터의 질·양·편향이 영향을 준 사례를 요인별로 분류해 올바른 데이터 활용의 중요성을 설명할 수 있다.',B:'미래 사회 문제 사례와 인간·인공지능의 역할을 제시하고, 데이터 영향 사례를 탐색해 올바른 데이터 활용의 중요성을 설명할 수 있다.',C:'미래 사회 문제 사례를 제시하고, 데이터의 질·양·편향이 영향을 준 사례를 탐색할 수 있다.'},
+  items:null,
+  qp:['발표한 프로젝트 주제와 핵심 내용은?','데이터의 질·양·편향이 결과에 준 영향을 어떻게 설명했나요?','받은 질문과 피드백은?'],
+  qr:['피드백을 통해 깨달은 점은?','인간과 인공지능의 역할에 대한 내 생각은?','다음 발표에서 바꾸고 싶은 점은?']}
+];
+TASKS[2].items=TASKS[0].items;
+const REFL=[['r1','가장 성장한 역량','구체적인 활동을 근거로 가장 성장한 역량을 설명하세요.'],['r2','인공지능에 대한 생각의 변화','학기 초와 지금의 생각이 어떻게 달라졌나요?'],['r3','진로와의 연결','수업 내용이 나의 관심 진로와 어떻게 연결되었나요?'],['r4','협력과 의사소통','함께 문제를 해결하거나 의견을 주고받은 경험을 적으세요.'],['r5','가장 어려웠던 점과 해결 과정','어떤 어려움이 있었고 어떤 방법으로 해결했나요?'],['r6','앞으로의 학습 계획','다음 학기 또는 앞으로 실천할 구체적인 학습 계획을 적으세요.'],['r7','수업에 대한 제안과 소감','수업에서 좋았던 점과 개선되면 좋을 점을 자유롭게 적으세요.']];
+const MIN=150,KEY='aiBasicsSelfEval.v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ta=(k,ph)=>`<textarea id="${k}" data-k="${k}" data-req placeholder="${ph}"></textarea><div class="cnt" data-c="${k}">0자 · ${MIN}자 이상 권장</div>`;
+const chips=(k,qs)=>`<div class="chips">${qs.map(q=>`<button type="button" data-ins="${k}">+ ${esc(q)}</button>`).join('')}</div>`;
+
+$('#tasks').innerHTML=TASKS.map(t=>`
+<section class="card" id="${t.id}">
+ <h2>${t.no}. ${t.name} · ${t.title}</h2>
+ <p class="desc">${t.task}</p>
+ <label class="f" for="${t.id}_proc">수행 과정 <small>— 무엇을, 어떻게 했나요?</small></label>
+ ${ta(t.id+'_proc','내가 실제로 한 활동을 순서대로, 구체적인 근거와 함께 적어 보세요.')}
+ <hr class="sep">
+ <label class="f" for="${t.id}_ref">수행 후 성찰 <small>— 무엇을 배우고 느꼈나요?</small></label>
+ ${ta(t.id+'_ref','잘한 점, 아쉬운 점, 다음에 보완할 점을 솔직하게 적어 보세요.')}
+</section>`).join('');
+
+$('#refl').innerHTML=REFL.map(([k,h,d],i)=>`${i?'<hr class="sep">':''}<div class="tag">기록 ${i+1}</div><label class="f" for="${k}" style="margin:2px 0 2px">${h}</label><p class="desc" style="margin:0 0 8px">${d}</p>${ta(k,'나의 경험과 구체적인 근거를 문장으로 작성해 보세요.')}`).join('');
+
+/* hero network picture */
+{const L=[[30,[40,80,120]],[100,[25,62,98,135]],[170,[55,105]],[215,[80]]];let e='',n='';
+L.forEach(([x,ys],li)=>{ys.forEach(y=>{if(L[li+1])L[li+1][1].forEach(y2=>e+=`<line x1="${x}" y1="${y}" x2="${L[li+1][0]}" y2="${y2}"/>`);n+=`<circle cx="${x}" cy="${y}" r="${li==3?11:8}" fill="${li==3?'var(--acc)':'var(--card)'}" stroke="var(--acc)" stroke-width="2.5"/>`})});
+$('#edges').innerHTML=e;$('#nodes').innerHTML=n}
+
+/* state */
+const fields=()=>[...document.querySelectorAll('[data-k]')];
+function collect(){const d={};fields().forEach(el=>{if(el.type==='radio'){if(el.checked)d[el.dataset.k]=el.value}else d[el.dataset.k]=el.value});d._paper=paperEdited?$('#paper').innerHTML:'';return d}
+function apply(d){fields().forEach(el=>{const v=d[el.dataset.k];if(v==null)return;if(el.type==='radio')el.checked=el.value===v;else el.value=v});if(d._paper){$('#paper').innerHTML=d._paper;paperEdited=true}refresh()}
+let paperEdited=false,timer;
+function save(){clearTimeout(timer);timer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(collect()))}catch(e){}},400)}
+
+function refresh(){
+ document.querySelectorAll('[data-c]').forEach(c=>{const n=$('#'+c.dataset.c).value.trim().length;c.textContent=`${n}자 · ${MIN}자 이상 권장`;c.classList.toggle('ok',n>=MIN)});
+ const req=document.querySelectorAll('[data-req]');const done=[...req].filter(e=>e.value.trim()).length;const p=Math.round(done/req.length*100);
+ $('#progTxt').textContent=`작성 ${p}% · ${done}/${req.length}항목`;$('#progBar').style.width=p+'%';
+}
+document.addEventListener('input',e=>{if(e.target.closest('#paper')){paperEdited=true;save();return}if(e.target.dataset.k){refresh();save()}});
+document.addEventListener('change',e=>{if(e.target.dataset.k){refresh();save()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ins]');if(!b)return;const t=$('#'+b.dataset.ins);const q=b.textContent.replace(/^\+ /,'');t.value=(t.value.trim()?t.value.replace(/\s*$/,'\n\n'):'')+`[${q}]\n`;t.focus();t.selectionStart=t.selectionEnd=t.value.length;refresh();save()});
+
+/* report */
+const para=s=>esc(s.trim()).replace(/\n/g,'<br>')||'<span style="color:#aaa">(작성하지 않음)</span>';
+function build(){
+ const d=collect();const date=d.date?d.date.replace(/-/g,'. ')+'.':'';
+ const detail=TASKS.map((t,ti)=>`<h3>${ti+1}. ${t.name} · ${t.title}</h3>
+  <div class="q"><b>수행 과정</b><p>${para(d[t.id+'_proc']||'')}</p></div>
+  <div class="q"><b>수행 후 성찰</b><p>${para(d[t.id+'_ref']||'')}</p></div>`).join('');
+ return`<h1>${esc(d.title||'자기평가 보고서')}</h1><div class="subt">${esc(d.subj||'인공지능 기초')} · 2학년 2학기</div>
+ <table><tr><th>학번</th><td>${esc(d.sid)}</td><th>이름</th><td>${esc(d.name)}</td><th>작성일</th><td>${esc(date)}</td></tr></table>
+ ${detail}
+ <h3>4. 한 학기 종합 성찰</h3>${REFL.map(([k,h],i)=>`<div class="q"><b>${i+1}) ${h}</b><p>${para(d[k]||'')}</p></div>`).join('')}
+ <div class="sign">위 내용은 본인이 직접 작성하였음을 확인합니다.<br><br>학생: ${esc(d.name)} (서명)</div>
+ <div class="foot">${esc(d.subj||'인공지능 기초')} 자기평가 보고서</div>`;
+}
+const status=(m,err)=>{const s=$('#status');s.textContent=m;s.classList.toggle('err',!!err)};
+$('#gen').onclick=()=>{$('#paper').innerHTML=build();paperEdited=true;save();status('보고서를 만들었습니다. 미리보기에서 문장을 직접 고친 뒤 PDF로 저장하세요.');$('#paper').scrollIntoView({block:'start'})};
+const ensure=()=>{if(!$('#paper .empty'))return true;$('#gen').click();return true};
+$('#copy').onclick=async()=>{ensure();try{await navigator.clipboard.writeText($('#paper').innerText);status('보고서 내용을 클립보드에 복사했습니다.')}catch(e){status('복사가 막혀 있습니다. 미리보기 글을 직접 선택해 복사하세요.',true)}};
+
+let dl=null;
+const fname=ext=>{const d=collect();return `인공지능기초_자기평가_${(d.sid||'학번').replace(/[^\p{L}\p{N} _.-]/gu,'')}_${(d.name||'이름').replace(/[^\p{L}\p{N} _.-]/gu,'')}.${ext}`};
+async function saveFile(name,data,ok){if(!dl)return status('이 화면에서는 파일 저장을 지원하지 않습니다. 컴퓨터의 웹 브라우저에서 열어 주세요.',true);
+ try{await dl.save({filename:name,data});status(ok)}catch(e){const c=e&&e.code;status(c==='declined'?'저장을 취소했습니다.':c==='rate_limited'?'잠시 후 다시 눌러 주세요.':c==='host_unavailable'?'이 앱에서는 파일을 저장할 수 없습니다. 웹 브라우저나 컴퓨터에서 열어 주세요.':'파일을 저장하지 못했습니다. 다시 시도해 주세요.',true)}}
+$('#pdf').onclick=async()=>{
+ if(typeof html2pdf==='undefined')return status('PDF 도구를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.',true);
+ ensure();const b=$('#pdf');b.disabled=true;status('PDF를 만드는 중입니다…');
+ try{await document.fonts.ready;const node=document.createElement('div');node.className='paper';node.style.cssText='width:700px;max-width:none;box-shadow:none;padding:0;border-radius:0;min-height:0';node.innerHTML=$('#paper').innerHTML;
+  const blob=await html2pdf().set({margin:[14,12,14,12],image:{type:'jpeg',quality:.96},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','h3','.q b','.sign']}}).from(node).outputPdf('blob');
+  await saveFile(fname('pdf'),blob,'PDF를 저장했습니다. 다운로드 폴더를 확인하세요.')}
+ catch(e){status('PDF를 만들지 못했습니다. 다시 시도해 주세요.',true)}finally{b.disabled=false}};
+$('#exp').onclick=()=>saveFile(fname('json'),JSON.stringify(collect(),null,1),'작성 내용을 파일로 저장했습니다. 다른 컴퓨터에서 ‘파일 불러오기’로 이어 쓰세요.');
+$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(typeof d!=='object'||!d)throw 0;
+  fields().forEach(el=>{if(el.type==='radio')el.checked=false});d._paper='';paperEdited=false;$('#paper').innerHTML='<div class="empty">불러온 내용으로 ‘보고서 생성’을 누르세요.</div>';apply(d);save();status('작성 내용을 불러왔습니다.')}).catch(()=>status('파일을 읽지 못했습니다. 이 앱에서 내려받은 파일인지 확인하세요.',true));e.target.value=''};
+
+const modal=$('#modal');
+$('#reset').onclick=()=>{modal.classList.add('on');$('#mno').focus()};
+$('#mno').onclick=()=>modal.classList.remove('on');
+modal.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('on')});
+$('#mok').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+
+/* init */
+const now=new Date();$('#date').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+try{const s=localStorage.getItem(KEY);if(s)apply(JSON.parse(s))}catch(e){}
+refresh();
+const ready=()=>{const b=$('#pdf');if(dl){b.disabled=false;b.textContent='PDF 다운로드'}else{b.textContent='PDF 저장 불가(이 화면)';status('이 화면에서는 파일 저장이 지원되지 않습니다. 컴퓨터의 웹 브라우저에서 열면 PDF로 저장할 수 있어요.',true)}};
+{let tries=0;const hook=()=>{if(window.claude&&claude.use){claude.use('downloads').then(n=>{dl=n;ready()}).catch(()=>ready())}else if(++tries<30)setTimeout(hook,200);else ready()};hook()}
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</body>
+</html>
